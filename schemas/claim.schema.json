@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://content-hub.local/schemas/claim.schema.json",
+  "title": "Claim",
+  "description": "Schema for a product claim in claims/<id>.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "text",
+    "status",
+    "evidence",
+    "reviewed_by",
+    "reviewed_on"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique claim identifier (lowercase letters, digits, hyphens)."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "review",
+        "approved",
+        "withdrawn"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    },
+    "reviewed_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Human reviewer name/handle, placeholder, or null while unreviewed."
+    },
+    "reviewed_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Review date (YYYY-MM-DD), placeholder, or null while unreviewed."
+    }
+  }
+}
