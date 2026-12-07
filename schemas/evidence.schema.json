@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://content-hub.local/schemas/evidence.schema.json",
+  "title": "Evidence",
+  "description": "Schema for an evidence record in evidence/<id>.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "status",
+    "title",
+    "date",
+    "document",
+    "scope"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique evidence identifier (lowercase letters, digits, hyphens)."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "lab_test",
+        "field_validation",
+        "player_feedback",
+        "data_analysis"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "review",
+        "approved",
+        "withdrawn"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Evidence date or [PLACEHOLDER: ...] until real evidence is supplied."
+    },
+    "document": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path to the supporting document file on disk."
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required summary of what was measured and what was not."
+    }
+  }
+}

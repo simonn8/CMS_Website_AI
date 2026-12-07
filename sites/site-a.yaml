@@ -1,0 +1,7 @@
+id: site-a
+url: "[PLACEHOLDER: site-a demo URL]"
+market: market-a
+locale: en
+products:
+  - pure-pt
+overrides: {}
