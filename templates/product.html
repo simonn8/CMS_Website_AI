@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="$locale">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$product_name — $site_id</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #111827; }
+    nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
+    section { margin-top: 1.75rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: #f3f4f6; }
+    details { margin-top: 0.35rem; background: #f9fafb; border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; border-radius: 4px; }
+    .local-intro { background: #eff6ff; border-left: 4px solid #2563eb; padding: 0.75rem 1rem; margin: 1rem 0; }
+    .meta { color: #4b5563; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">Products</a> | <a href="status.html">Bundle Status</a> | <a href="../index.html">All Demo Sites</a></nav>
+  <main>
+    <h1>$product_name</h1>
+    <p class="meta">Version: <code>$product_version</code> | Site: <code>$site_id</code> ($market)</p>
+    $local_intro_section
+    <section>
+      <h2>Summary</h2>
+      <p>$summary</p>
+    </section>
+    <section>
+      <h2>Description</h2>
+      <p>$description</p>
+    </section>
+    <section>
+      <h2>Specifications</h2>
+      $specifications_section
+    </section>
+    <section>
+      <h2>Claims</h2>
+      $claims_section
+    </section>
+    <section>
+      <h2>Shared Information</h2>
+      $shared_section
+    </section>
+  </main>
+</body>
+</html>

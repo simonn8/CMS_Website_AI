@@ -1,0 +1,22 @@
+# Terms that require linked approved evidence of an allowed type when used in an approved claim.
+# Non-developers can edit this list through a pull request.
+# Note: word checks cannot judge meaning, context, or tone; human review remains required.
+allowed_evidence_types:
+  - lab_test
+  - field_validation
+  - data_analysis
+terms:
+  - circularity
+  - circular
+  - sustainability
+  - sustainable
+  - recycling
+  - recyclable
+  - recycled content
+  - "CO\u2082 reduction"
+  - CO2 reduction
+  - carbon reduction
+  - emissions reduction
+  - renewable
+  - biobased
+  - take-back program
