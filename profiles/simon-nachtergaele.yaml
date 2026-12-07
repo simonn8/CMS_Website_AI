@@ -1,0 +1,67 @@
+id: simon-nachtergaele
+name: Simon Nachtergaele
+status: approved
+version: 1.0.0
+location: "Ghent / Brussels, Belgium"
+taglines:
+  - "BUSINESS ENGINEERING"
+  - "DIGITALISATION"
+  - "ONGEHOORD"
+hero_lead: "This website is a documentation of my passions and life projects. It's just a place to goof around really, welcome to drop in and help out!"
+status_primary: "Supply Chain & Digitalisation @ Sports & Leisure Group"
+status_secondary: "Resident @ Ongehoord"
+about_paragraphs:
+  - "System thinker with a Master's in Business Engineering and a proven track record of bridging business strategy and IT. Passionate about root-cause analysis and translating long-term strategy into measurable, short-term successes."
+  - "Outside engineering, I curate underground electronic sessions across Belgium as a resident of Ongehoord and guest selector on stations like Radio Ruit and Comala Radio."
+education:
+  - period: "2022 — 2024"
+    title: "Master of Business Engineering"
+    subtitle: "Katholieke Universiteit Leuven • Majored in Data Science"
+  - period: "2023"
+    title: "Exchange Semester"
+    subtitle: "Institut Mines-Télécom Business School • Paris, France"
+  - period: "2019 — 2022"
+    title: "Bachelor of Business Engineering"
+    subtitle: "Katholieke Universiteit Leuven • Leuven, Belgium"
+  - period: "2021"
+    title: "Exchange Semester"
+    subtitle: "Universidad de Granada • Completed 4 out of 5 courses in Spanish"
+  - period: "2025"
+    title: "Sirris • QRM Silver Certification"
+    subtitle: "System thinking & change management methodology focused on reducing global lead times in high variability environments"
+    highlight: true
+experience:
+  - period: "2025 — PRESENT • SINT-NIKLAAS, BELGIUM"
+    title: "Supply Chain Planner & Digitalisation"
+    company: "Sports & Leisure Group NV"
+    tag: "CURRENT ROLE"
+    bullets:
+      - "Managed the end-to-end supply chain of the Leisure business unit with an EBITDA of 2M euros, giving me a holistic view of how sales, finance, production and logistics tie together."
+      - "Reduced e-mail traffic by 40-60% by introducing a real-time stock visibility platform. The subsidiaries placed the orders on the platform, connecting the sales and inventory of the Leisure business unit seamlessly."
+      - "Automated sales follow-up with clients by introducing Pipedrive, a lightweight CRM."
+      - "Established clear procedures for order intake and complaints in order to prepare future digitalisation efforts."
+    skills:
+      - "Supply Chain Planning"
+      - "Digitalisation"
+      - "Pipedrive"
+      - "Stock Visibility Platform"
+  - period: "2024 — 2025 • GENT, BELGIUM"
+    title: "Solution Engineer"
+    company: "24Flow"
+    tag: "OPERATIONS / TECH"
+    bullets:
+      - "End-to-end implementation of 24Flow's MES software across multiple projects, from initial analysis to delivery. 24Flow was built on the Salesforce platform, which introduced me to the low-code tool ecosystem."
+      - "Delivered demos to prospective clients that effectively showcased the benefits of the solution."
+    skills:
+      - "MES Software"
+      - "Salesforce"
+      - "Low-Code Tools"
+      - "Client Demos"
+competencies:
+  - label: "METHODOLOGY & SYSTEMS"
+    summary: "System thinking, QRM Silver (Lead Time Reduction in High-Variability Environments), System Design, MES Software Implementation."
+  - label: "SOFTWARE & TOOLS"
+    summary: "Salesforce, Pipedrive CRM, Java & Python, No-code tools (Bubble.io, N8N), Google Analytics & Looker Studio, Git."
+  - label: "LANGUAGES"
+    summary: "Dutch (Native), English (Full Professional), French (Professional Working), Spanish (Limited Working)."
+contact_note: "If you want to talk nerdy stuff, I'm always free. Only good vibrationzzz welcome!"

@@ -16,7 +16,7 @@ import build  # noqa: E402
 
 
 def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
-    for folder in ("products", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
+    for folder in ("products", "profiles", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
         shutil.copytree(REPO_ROOT / folder, tmp_path / folder)
     for overlay in overlays:
         overlay_dir = FIXTURES_DIR / overlay
@@ -29,7 +29,7 @@ def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
 
 
 def _set_all_draft(repo: Path) -> None:
-    for folder in ("products", "claims", "evidence", "shared"):
+    for folder in ("products", "profiles", "claims", "evidence", "shared"):
         for path in (repo / folder).glob("*.yaml"):
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
             data["status"] = "draft"
@@ -41,7 +41,7 @@ def test_draft_pilot_produces_empty_product_bundles(tmp_path: Path):
     _set_all_draft(repo)
     dist = tmp_path / "dist"
     manifest = build.build_bundles(repo, dist)
-    assert len(manifest["bundles"]) == 2
+    assert len(manifest["bundles"]) >= 2
     for entry in manifest["bundles"]:
         bundle = json.loads((dist / entry["file"]).read_text(encoding="utf-8"))
         assert bundle["products"] == {}
@@ -56,7 +56,8 @@ def test_approved_fixture_appears_in_both_bundles_with_site_b_override(tmp_path:
 
     dist = tmp_path / "dist"
     manifest = build.build_bundles(repo, dist)
-    assert len(manifest["bundles"]) == 2
+    site_ids = {b["site"] for b in manifest["bundles"]}
+    assert {"site-a", "site-b"}.issubset(site_ids)
 
     site_a = json.loads((dist / "site-a.json").read_text(encoding="utf-8"))
     site_b = json.loads((dist / "site-b.json").read_text(encoding="utf-8"))

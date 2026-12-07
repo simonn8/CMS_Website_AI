@@ -30,6 +30,15 @@ body.theme-site-b {
   --accent-text: #ffffff;
 }
 
+body.theme-cv-website {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-alt: #f1efe9;
+  --accent: #18181b;
+  --accent-soft: #e4e4e7;
+  --accent-text: #ffffff;
+}
+
 * {
   box-sizing: border-box;
 }
