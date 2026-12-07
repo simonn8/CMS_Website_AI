@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="$locale">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$profile_name — $site_id</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="$theme_class">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">$site_id</span>
+        <span>$location</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="status.html">Bundle Status</a>
+        <a href="../index.html">All Demo Sites</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="margin-top: 0;">
+      <p class="eyebrow">$taglines</p>
+      <h1>$profile_name</h1>
+      <p class="lead">$hero_lead</p>
+      <p class="muted"><strong>$status_primary</strong> &middot; $status_secondary</p>
+    </section>
+
+    <section class="panel">
+      <h2>About</h2>
+      $about_section
+    </section>
+
+    <section class="panel">
+      <h2>Professional Experience</h2>
+      $experience_section
+    </section>
+
+    <section class="panel">
+      <h2>Education &amp; Certifications</h2>
+      $education_section
+    </section>
+
+    <section class="panel">
+      <h2>Core Skills &amp; Tools</h2>
+      <div class="shared-grid">
+        $competencies_section
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Contact Note</h2>
+      <p>$contact_note</p>
+    </section>
+
+    <footer class="site-footer">
+      <span>Site: <code>$site_id</code> ($market) &middot; Version: <code>$profile_version</code></span>
+      <a href="status.html">Inspect bundle hash &amp; overrides</a>
+    </footer>
+  </main>
+</body>
+</html>

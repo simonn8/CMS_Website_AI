@@ -38,6 +38,14 @@
         "pattern": "^[a-z0-9-]+$"
       }
     },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "Optional allowlist of profile IDs published to this site."
+    },
     "overrides": {
       "type": "object",
       "propertyNames": {
@@ -49,7 +57,7 @@
           "type": "string"
         }
       },
-      "description": "Per-product field overrides keyed by product ID. Keys inside each product override must be listed in product.schema.json allowed_overrides."
+      "description": "Per-product or per-profile field overrides keyed by content ID. Keys must be listed in the corresponding schema's allowed_overrides."
     }
   }
 }

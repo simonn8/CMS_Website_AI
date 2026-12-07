@@ -90,8 +90,15 @@ def build_bundles(
 
     product_schema = json.loads((root / "schemas/product.schema.json").read_text(encoding="utf-8"))
     allowed_overrides = set(product_schema.get("allowed_overrides", []))
+    profile_schema_path = root / "schemas/profile.schema.json"
+    allowed_profile_overrides = (
+        set(json.loads(profile_schema_path.read_text(encoding="utf-8")).get("allowed_overrides", []))
+        if profile_schema_path.is_file()
+        else set()
+    )
 
     products = _load_yaml_dir(root / "products")
+    profiles = _load_yaml_dir(root / "profiles")
     claims = _load_yaml_dir(root / "claims")
     evidences = _load_yaml_dir(root / "evidence")
     shareds = _load_yaml_dir(root / "shared")
@@ -184,6 +191,36 @@ def build_bundles(
 
             resolved_products[product_id] = product_entry
 
+        resolved_profiles: dict[str, Any] = {}
+        for profile_id in site.get("profiles") or []:
+            profile = profiles.get(profile_id)
+            if not profile or profile.get("status") != "approved":
+                continue
+            raw_prof_overrides = site_overrides.get(profile_id) or {}
+            resolved_prof_overrides: dict[str, dict[str, Any]] = {}
+            for field_name in sorted(raw_prof_overrides):
+                if field_name in allowed_profile_overrides:
+                    resolved_prof_overrides[field_name] = {
+                        "value": raw_prof_overrides[field_name],
+                        "overridden": True,
+                    }
+            resolved_profiles[profile_id] = {
+                "id": profile["id"],
+                "name": profile["name"],
+                "version": profile["version"],
+                "location": profile["location"],
+                "taglines": list(profile.get("taglines") or []),
+                "hero_lead": profile["hero_lead"],
+                "status_primary": profile["status_primary"],
+                "status_secondary": profile["status_secondary"],
+                "about_paragraphs": list(profile.get("about_paragraphs") or []),
+                "education": list(profile.get("education") or []),
+                "experience": list(profile.get("experience") or []),
+                "competencies": list(profile.get("competencies") or []),
+                "contact_note": profile["contact_note"],
+                "overrides": resolved_prof_overrides,
+            }
+
         bundle: dict[str, Any] = {
             "schema_version": SCHEMA_VERSION,
             "site": site_id,
@@ -193,6 +230,8 @@ def build_bundles(
             "built_at": built_at,
             "products": resolved_products,
         }
+        if site.get("profiles"):
+            bundle["profiles"] = resolved_profiles
         bundle["content_hash"] = _canonical_hash(bundle)
 
         bundle_file = out_dir / f"{site_id}.json"
@@ -200,16 +239,17 @@ def build_bundles(
             json.dumps(bundle, indent=2, sort_keys=False, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        manifest_bundles.append(
-            {
-                "site": site_id,
-                "file": f"{site_id}.json",
-                "content_hash": bundle["content_hash"],
-                "bundle_version": bundle_version,
-                "built_at": built_at,
-                "product_count": len(resolved_products),
-            }
-        )
+        manifest_entry: dict[str, Any] = {
+            "site": site_id,
+            "file": f"{site_id}.json",
+            "content_hash": bundle["content_hash"],
+            "bundle_version": bundle_version,
+            "built_at": built_at,
+            "product_count": len(resolved_products),
+        }
+        if site.get("profiles"):
+            manifest_entry["profile_count"] = len(resolved_profiles)
+        manifest_bundles.append(manifest_entry)
 
     manifest = {
         "schema_version": SCHEMA_VERSION,

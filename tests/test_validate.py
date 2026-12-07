@@ -15,7 +15,7 @@ import validate  # noqa: E402
 
 def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
     """Copy clean repo content into tmp_path and apply one or more fixture overlays."""
-    for folder in ("products", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
+    for folder in ("products", "profiles", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
         shutil.copytree(REPO_ROOT / folder, tmp_path / folder)
     for overlay in overlays:
         overlay_dir = FIXTURES_DIR / overlay

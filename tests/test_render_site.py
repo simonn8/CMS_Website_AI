@@ -16,7 +16,7 @@ import render_site  # noqa: E402
 
 
 def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
-    for folder in ("products", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
+    for folder in ("products", "profiles", "claims", "evidence", "shared", "sites", "schemas", "rules", "assets"):
         shutil.copytree(REPO_ROOT / folder, tmp_path / folder)
     for overlay in overlays:
         overlay_dir = FIXTURES_DIR / overlay
@@ -29,7 +29,7 @@ def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
 
 
 def _set_all_draft(repo: Path) -> None:
-    for folder in ("products", "claims", "evidence", "shared"):
+    for folder in ("products", "profiles", "claims", "evidence", "shared"):
         for path in (repo / folder).glob("*.yaml"):
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
             data["status"] = "draft"

@@ -16,11 +16,14 @@ import yaml
 
 CONTENT_DIRS = {
     "product": ("products", "schemas/product.schema.json"),
+    "profile": ("profiles", "schemas/profile.schema.json"),
     "claim": ("claims", "schemas/claim.schema.json"),
     "evidence": ("evidence", "schemas/evidence.schema.json"),
     "shared": ("shared", "schemas/shared.schema.json"),
     "site": ("sites", "schemas/site.schema.json"),
 }
+
+OPTIONAL_CONTENT_KINDS = {"profile"}
 
 COMPARATIVE_PATTERNS = [
     r"than\s+natural\s+grass",
@@ -89,6 +92,19 @@ def _collect_text_fields(kind: str, data: dict[str, Any]) -> list[tuple[str, str
                     fields.append((f"specifications[{idx}].label", spec["label"]))
                 if isinstance(spec.get("value"), str):
                     fields.append((f"specifications[{idx}].value", spec["value"]))
+    elif kind == "profile":
+        for key in ("name", "location", "hero_lead", "status_primary", "status_secondary", "contact_note"):
+            val = data.get(key)
+            if isinstance(val, str):
+                fields.append((key, val))
+        for idx, para in enumerate(data.get("about_paragraphs") or []):
+            if isinstance(para, str):
+                fields.append((f"about_paragraphs[{idx}]", para))
+        for idx, exp in enumerate(data.get("experience") or []):
+            if isinstance(exp, dict):
+                for b_idx, bullet in enumerate(exp.get("bullets") or []):
+                    if isinstance(bullet, str):
+                        fields.append((f"experience[{idx}].bullets[{b_idx}]", bullet))
     elif kind in {"claim", "shared"}:
         if isinstance(data.get("text"), str):
             fields.append(("text", data["text"]))
@@ -102,16 +118,19 @@ def validate_repo(root: Path) -> ValidationResult:
     # Load JSON schemas
     schemas: dict[str, dict[str, Any]] = {}
     validators: dict[str, jsonschema.Draft202012Validator] = {}
-    for kind, (_, schema_rel) in CONTENT_DIRS.items():
+    for kind, (dir_name, schema_rel) in CONTENT_DIRS.items():
         schema_path = root / schema_rel
         if not schema_path.is_file():
+            if kind in OPTIONAL_CONTENT_KINDS and not _iter_yaml_files(root / dir_name):
+                continue
             result.errors.append(f"{schema_rel}: required schema file is missing")
             continue
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         schemas[kind] = schema
         validators[kind] = jsonschema.Draft202012Validator(schema)
 
-    allowed_overrides = set(schemas.get("product", {}).get("allowed_overrides", []))
+    allowed_product_overrides = set(schemas.get("product", {}).get("allowed_overrides", []))
+    allowed_profile_overrides = set(schemas.get("profile", {}).get("allowed_overrides", []))
 
     # Load rule lists
     avoid_path = root / "rules/avoid-terms.yaml"
@@ -174,6 +193,7 @@ def validate_repo(root: Path) -> ValidationResult:
                     records[kind][item_id] = (file_path, data)
 
     products = records["product"]
+    profiles = records["profile"]
     claims = records["claim"]
     evidences = records["evidence"]
     shareds = records["shared"]
@@ -248,6 +268,15 @@ def validate_repo(root: Path) -> ValidationResult:
                                 f"{rel_file}: avoid-list term '{term}' found in approved product field '{field_name}'"
                             )
 
+        elif kind == "profile":
+            if status == "approved":
+                for field_name, text_val in _collect_text_fields("profile", data):
+                    for term, pat in avoid_regexes:
+                        if pat.search(text_val):
+                            result.errors.append(
+                                f"{rel_file}: avoid-list term '{term}' found in approved profile field '{field_name}'"
+                            )
+
         elif kind == "claim":
             ev_ids = data.get("evidence") or []
             linked_valid_evidence: list[dict[str, Any]] = []
@@ -316,36 +345,47 @@ def validate_repo(root: Path) -> ValidationResult:
                 if prod_id not in products:
                     result.errors.append(f"{rel_file}: missing product reference '{prod_id}'")
 
+            site_profiles = data.get("profiles") or []
+            for prof_id in site_profiles:
+                if prof_id not in profiles:
+                    result.errors.append(f"{rel_file}: missing profile reference '{prof_id}'")
+
             overrides = data.get("overrides")
             if isinstance(overrides, dict):
-                for prod_id, prod_overrides in overrides.items():
-                    if prod_id not in products:
+                for target_id, target_overrides in overrides.items():
+                    if target_id in products:
+                        target_kind = "product"
+                        target_allowed = allowed_product_overrides
+                        target_approved = products[target_id][1].get("status") == "approved"
+                    elif target_id in profiles:
+                        target_kind = "profile"
+                        target_allowed = allowed_profile_overrides
+                        target_approved = profiles[target_id][1].get("status") == "approved"
+                    else:
                         result.errors.append(
-                            f"{rel_file}: override references missing product '{prod_id}'"
+                            f"{rel_file}: override references missing product or profile '{target_id}'"
                         )
-                    if not isinstance(prod_overrides, dict):
                         continue
-                    prod_approved = (
-                        prod_id in products and products[prod_id][1].get("status") == "approved"
-                    )
-                    for field_name, override_val in prod_overrides.items():
-                        # Check 8: Overrides must be allowed by product schema
-                        if field_name not in allowed_overrides:
+                    if not isinstance(target_overrides, dict):
+                        continue
+                    for field_name, override_val in target_overrides.items():
+                        # Check 8: Overrides must be allowed by target schema
+                        if field_name not in target_allowed:
                             result.errors.append(
-                                f"{rel_file}: override field '{field_name}' for product '{prod_id}' is not in allowed_overrides ({sorted(allowed_overrides)})"
+                                f"{rel_file}: override field '{field_name}' for {target_kind} '{target_id}' is not in allowed_overrides ({sorted(target_allowed)})"
                             )
                         if isinstance(override_val, str):
                             for comp_re in comparative_regexes:
                                 match = comp_re.search(override_val)
                                 if match:
                                     result.warnings.append(
-                                        f"{rel_file}: comparative language in override '{prod_id}.{field_name}' ('{match.group(0)}') — flag for human review"
+                                        f"{rel_file}: comparative language in override '{target_id}.{field_name}' ('{match.group(0)}') — flag for human review"
                                     )
-                            if prod_approved:
+                            if target_approved:
                                 for term, pat in avoid_regexes:
                                     if pat.search(override_val):
                                         result.errors.append(
-                                            f"{rel_file}: avoid-list term '{term}' found in override '{prod_id}.{field_name}' for approved product"
+                                            f"{rel_file}: avoid-list term '{term}' found in override '{target_id}.{field_name}' for approved {target_kind}"
                                         )
 
     return result
