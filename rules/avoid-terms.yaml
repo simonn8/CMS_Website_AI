@@ -1,0 +1,27 @@
+# Terms that must not appear in approved content (whole-word, case-insensitive).
+# Non-developers can edit this list through a pull request.
+# Note: word checks cannot judge meaning, context, or tone; human review remains required.
+terms:
+  - best
+  - leading
+  - world-class
+  - revolutionary
+  - game-changing
+  - industry-leading
+  - unique
+  - unmatched
+  - state-of-the-art
+  - sustainable solution
+  - environmentally friendly
+  - eco-friendly
+  - green product
+  - future-proof
+  - zero impact
+  - carbon neutral
+  - climate neutral
+  - climate positive
+  - net zero
+  - regenerative
+  - maintenance-free
+  - superior
+  - perfect solution
