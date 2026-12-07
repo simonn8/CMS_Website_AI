@@ -4,22 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Site: $site_id</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #111827; }
-    nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
-    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
-    .meta { color: #4b5563; font-size: 0.9rem; }
-  </style>
+  <link rel="stylesheet" href="../styles.css">
 </head>
-<body>
-  <nav><a href="../index.html">All Demo Sites</a> | <a href="status.html">Bundle Status</a></nav>
-  <main>
-    <h1>$site_id</h1>
-    <p class="meta">Market: <strong>$market</strong> | Locale: <strong>$locale</strong></p>
-    <section>
-      <h2>Products</h2>
-      $products_section
+<body class="$theme_class">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">$site_id</span>
+        <span>Market: $market</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Products</a>
+        <a href="status.html">Bundle Status</a>
+        <a href="../index.html">All Demo Sites</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="margin-top: 0;">
+      <p class="eyebrow">Consuming Site Preview</p>
+      <h1>$site_id</h1>
+      <p class="muted">Market: <strong>$market</strong> &middot; Locale: <strong>$locale</strong></p>
     </section>
+
+    <section class="panel">
+      <h2>Products</h2>
+      <div class="grid-2">
+        $products_section
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Rendered from bundle JSON</span>
+      <a href="status.html">View bundle version &amp; overrides</a>
+    </footer>
   </main>
 </body>
 </html>

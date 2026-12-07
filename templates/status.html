@@ -4,30 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bundle Status — $site_id</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #111827; }
-    nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
-    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
-    dt { font-weight: 600; color: #374151; }
-    dd { margin: 0; }
-    code { word-break: break-all; }
-  </style>
+  <link rel="stylesheet" href="../styles.css">
 </head>
-<body>
-  <nav><a href="index.html">Products</a> | <a href="../index.html">All Demo Sites</a> | <a href="../$bundle_file">Bundle JSON</a></nav>
-  <main>
-    <h1>Bundle Status: $site_id</h1>
-    <dl>
-      <dt>Site</dt><dd><code>$site_id</code></dd>
-      <dt>Market</dt><dd>$market</dd>
-      <dt>Locale</dt><dd>$locale</dd>
-      <dt>Schema Version</dt><dd><code>$schema_version</code></dd>
-      <dt>Bundle Version</dt><dd><code>$bundle_version</code></dd>
-      <dt>Built At (UTC)</dt><dd><code>$built_at</code></dd>
-      <dt>Content Hash (SHA-256)</dt><dd><code>$content_hash</code></dd>
-      <dt>Approved Products</dt><dd>$product_count</dd>
-    </dl>
-    <section>
+<body class="$theme_class">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">$site_id</span>
+        <span>Bundle Status</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Products</a>
+        <a href="../$bundle_file">Bundle JSON</a>
+        <a href="../index.html">All Demo Sites</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="margin-top: 0;">
+      <p class="eyebrow">Deployment Metadata</p>
+      <h1>Bundle Status: $site_id</h1>
+      <dl class="status-list" style="margin-top: 1rem;">
+        <dt>Site</dt><dd><code>$site_id</code></dd>
+        <dt>Market</dt><dd>$market</dd>
+        <dt>Locale</dt><dd>$locale</dd>
+        <dt>Schema Version</dt><dd><code>$schema_version</code></dd>
+        <dt>Bundle Version</dt><dd><code>$bundle_version</code></dd>
+        <dt>Built At (UTC)</dt><dd><code>$built_at</code></dd>
+        <dt>Content Hash (SHA-256)</dt><dd><code>$content_hash</code></dd>
+        <dt>Approved Products</dt><dd>$product_count</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
       <h2>Overridden Fields</h2>
       $overrides_section
     </section>

@@ -89,11 +89,12 @@ def test_html_escapes_script_tags_in_bundle_values(tmp_path: Path):
 
 
 def test_templates_contain_no_hub_text_and_output_comes_from_bundle(tmp_path: Path):
-    # Templates must contain structure and labels only, never hard-coded product text
-    for tpl_path in (REPO_ROOT / "templates").glob("*.html"):
-        raw = tpl_path.read_text(encoding="utf-8")
-        assert "Pure PT" not in raw
-        assert "[PLACEHOLDER" not in raw
+    # Templates and CSS must contain structure and labels only, never hard-coded product text
+    for tpl_path in (REPO_ROOT / "templates").iterdir():
+        if tpl_path.is_file():
+            raw = tpl_path.read_text(encoding="utf-8")
+            assert "Pure PT" not in raw
+            assert "[PLACEHOLDER" not in raw
 
     # Render from a bundle with custom sentinel strings and confirm every sentinel comes from the bundle
     repo = _stage_repo(tmp_path / "repo", "valid_approved")
@@ -112,7 +113,7 @@ def test_templates_contain_no_hub_text_and_output_comes_from_bundle(tmp_path: Pa
     p["shared"][0]["text"] = "SENTINEL_SHARED_TOKEN"
     bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
 
-    site_root = render_site.render_sites(dist, REPO_ROOT / "templates")
+    site_root = render_site.render_sites(dist, REPO_ROOT / "templates", assets_dir=repo / "assets")
     rendered = (site_root / "site-a/pure-pt.html").read_text(encoding="utf-8")
 
     for token in (
@@ -126,3 +127,23 @@ def test_templates_contain_no_hub_text_and_output_comes_from_bundle(tmp_path: Pa
     ):
         assert token in rendered
     assert "Pure PT" not in rendered
+
+
+def test_multi_brand_themes_and_assets_rendered(tmp_path: Path):
+    repo = _stage_repo(tmp_path / "repo", "valid_approved")
+    dist = tmp_path / "dist"
+    build.build_bundles(repo, dist)
+    site_root = render_site.render_sites(dist, REPO_ROOT / "templates", assets_dir=repo / "assets")
+
+    assert (site_root / "styles.css").is_file()
+    assert (site_root / "assets/pure-pt-hero-placeholder.svg").is_file()
+    assert (site_root / "assets/pure-pt-datasheet-placeholder.txt").is_file()
+
+    site_a_prod = (site_root / "site-a/pure-pt.html").read_text(encoding="utf-8")
+    site_b_prod = (site_root / "site-b/pure-pt.html").read_text(encoding="utf-8")
+
+    assert 'class="theme-site-a"' in site_a_prod
+    assert 'class="theme-site-b"' in site_b_prod
+    assert '../styles.css' in site_a_prod
+    assert '../assets/pure-pt-hero-placeholder.svg' in site_a_prod
+    assert '../assets/pure-pt-datasheet-placeholder.txt' in site_a_prod

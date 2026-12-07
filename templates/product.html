@@ -4,44 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$product_name — $site_id</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #111827; }
-    nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
-    section { margin-top: 1.75rem; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; }
-    th { background: #f3f4f6; }
-    details { margin-top: 0.35rem; background: #f9fafb; border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; border-radius: 4px; }
-    .local-intro { background: #eff6ff; border-left: 4px solid #2563eb; padding: 0.75rem 1rem; margin: 1rem 0; }
-    .meta { color: #4b5563; font-size: 0.9rem; }
-  </style>
+  <link rel="stylesheet" href="../styles.css">
 </head>
-<body>
-  <nav><a href="index.html">Products</a> | <a href="status.html">Bundle Status</a> | <a href="../index.html">All Demo Sites</a></nav>
-  <main>
-    <h1>$product_name</h1>
-    <p class="meta">Version: <code>$product_version</code> | Site: <code>$site_id</code> ($market)</p>
+<body class="$theme_class">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">$site_id</span>
+        <span>Market: $market</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Products</a>
+        <a href="status.html">Bundle Status</a>
+        <a href="../index.html">All Demo Sites</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
     $local_intro_section
-    <section>
-      <h2>Summary</h2>
-      <p>$summary</p>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Approved Product Content</p>
+        <h1>$product_name</h1>
+        <p class="lead">$summary</p>
+        <p class="muted">$description</p>
+        <div class="actions">
+          $asset_actions
+          <a class="btn-outline" href="status.html">Bundle Status (v$product_version)</a>
+        </div>
+      </div>
+      $hero_media_section
     </section>
-    <section>
-      <h2>Description</h2>
-      <p>$description</p>
-    </section>
-    <section>
+
+    <section class="panel">
       <h2>Specifications</h2>
-      $specifications_section
+      <div class="table-wrap">
+        $specifications_section
+      </div>
     </section>
-    <section>
-      <h2>Claims</h2>
+
+    <section class="panel">
+      <h2>Claims &amp; Evidence Scope</h2>
       $claims_section
     </section>
-    <section>
+
+    <section class="panel">
       <h2>Shared Information</h2>
-      $shared_section
+      <div class="shared-grid">
+        $shared_section
+      </div>
     </section>
+
+    <footer class="site-footer">
+      <span>Site: <code>$site_id</code> ($market) &middot; Version: <code>$product_version</code></span>
+      <a href="status.html">Inspect bundle hash &amp; overrides</a>
+    </footer>
   </main>
 </body>
 </html>
