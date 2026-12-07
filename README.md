@@ -55,6 +55,9 @@ HTML rendering (`scripts/render_site.py`) uses only the Python standard library 
 
 ## Manual Steps for a Human
 
-To complete repository setup on GitHub (detailed further in Phase 6):
-- **GitHub Pages:** In **Settings -> Pages**, set **Source** to **GitHub Actions**.
-- **Branch protection (solo mode on public repo):** Protect `main` to require pull requests and passing CI status checks, and block direct pushes. Keep required approving reviews at `0` while working solo (GitHub does not allow self-approval); raise to `1+` with code-owner review once collaborators join.
+The agent cannot change repository settings without admin rights. Complete these once on GitHub:
+
+- **GitHub Pages:** In **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions** (switch away from `Deploy from a branch /docs` if previously enabled).
+- **Branch protection (`main`):** Protect `main` to require pull requests, require the `validate-and-build` status check to pass, and block direct pushes.
+  - **Solo pilot (no collaborators):** Keep required approving reviews at `0` (GitHub blocks self-approval by the PR author).
+  - **With collaborators later:** Enable required approving reviews (`1+`) and require review from Code Owners (`.github/CODEOWNERS`).

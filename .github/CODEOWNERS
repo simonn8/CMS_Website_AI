@@ -1,0 +1,19 @@
+# Content Hub review ownership boundaries.
+# Solo pilot mode: @simonn8 fills all roles until collaborators are added.
+# Replace each role placeholder below with the corresponding team/user handle when collaborators join.
+
+# R&D review (evidence files)
+/evidence/ @simonn8
+
+# Marketing review (products and claims)
+/products/ @simonn8
+/claims/ @simonn8
+
+# Legal review (shared text)
+/shared/ @simonn8
+
+# Hub owner (rules, schemas, scripts, CI/workflow)
+/rules/ @simonn8
+/schemas/ @simonn8
+/scripts/ @simonn8
+/.github/ @simonn8
