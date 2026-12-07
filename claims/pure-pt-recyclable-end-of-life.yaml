@@ -1,8 +1,8 @@
 id: pure-pt-recyclable-end-of-life
-text: "[PLACEHOLDER: Pure PT end-of-life material recovery claim statement]"
-status: draft
+text: "Simplified non-infill polyethylene composition facilitates end-of-life recycling, while eliminating sand and rubber infill reduces transport movements (up to 85% fewer) and supports longer service life (up to 30% longer compared to traditional infill turf systems)."
+status: approved
 evidence:
   - lab-2026-001
   - field-2026-004
-reviewed_by: "[PLACEHOLDER: human reviewer]"
-reviewed_on: "[PLACEHOLDER: review date]"
+reviewed_by: "@simonn8"
+reviewed_on: "2026-12-07"

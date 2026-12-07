@@ -1,0 +1,8 @@
+id: pure-pt-non-infill-playability
+text: "Uses dense engineered fibers rather than loose infill granules to provide balanced traction, controlled release, and shock absorption — eliminating infill-related microplastic release, infill redistribution, decompaction, and topping up."
+status: approved
+evidence:
+  - lab-2026-001
+  - field-2026-004
+reviewed_by: "@simonn8"
+reviewed_on: "2026-12-07"

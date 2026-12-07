@@ -28,10 +28,20 @@ def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
     return tmp_path
 
 
+def _set_all_draft(repo: Path) -> None:
+    for folder in ("products", "claims", "evidence", "shared"):
+        for path in (repo / folder).glob("*.yaml"):
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data["status"] = "draft"
+            path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+
+
 def test_empty_bundle_renders_no_approved_content(tmp_path: Path):
+    repo = _stage_repo(tmp_path / "repo")
+    _set_all_draft(repo)
     dist = tmp_path / "dist"
-    build.build_bundles(REPO_ROOT, dist)
-    site_root = render_site.render_sites(dist, REPO_ROOT / "templates")
+    build.build_bundles(repo, dist)
+    site_root = render_site.render_sites(dist, REPO_ROOT / "templates", assets_dir=repo / "assets")
 
     assert (site_root / "index.html").is_file()
     assert (site_root / "manifest.json").is_file()
@@ -45,9 +55,12 @@ def test_empty_bundle_renders_no_approved_content(tmp_path: Path):
 
 def test_site_b_shows_local_intro_and_site_a_does_not(tmp_path: Path):
     repo = _stage_repo(tmp_path / "repo", "valid_approved")
+    site_b_cfg = yaml.safe_load((repo / "sites/site-b.yaml").read_text(encoding="utf-8"))
+    expected_intro = site_b_cfg["overrides"]["pure-pt"]["local_intro"]
+
     dist = tmp_path / "dist"
     build.build_bundles(repo, dist)
-    site_root = render_site.render_sites(dist, REPO_ROOT / "templates")
+    site_root = render_site.render_sites(dist, REPO_ROOT / "templates", assets_dir=repo / "assets")
 
     site_a_prod = (site_root / "site-a/pure-pt.html").read_text(encoding="utf-8")
     site_b_prod = (site_root / "site-b/pure-pt.html").read_text(encoding="utf-8")
@@ -58,7 +71,7 @@ def test_site_b_shows_local_intro_and_site_a_does_not(tmp_path: Path):
     assert "No overridden fields" in site_a_status
 
     assert "Local Introduction" in site_b_prod
-    assert "[PLACEHOLDER: market-b local introduction for Pure PT]" in site_b_prod
+    assert expected_intro in site_b_prod
     assert "pure-pt.local_intro" in site_b_status
 
 
