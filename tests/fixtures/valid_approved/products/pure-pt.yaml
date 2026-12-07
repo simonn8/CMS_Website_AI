@@ -1,0 +1,22 @@
+id: pure-pt
+name: Pure PT
+status: approved
+version: 0.1.0
+summary: "[PLACEHOLDER: concise summary of Pure PT]"
+description: "[PLACEHOLDER: detailed product description of Pure PT]"
+specifications:
+  - label: "[PLACEHOLDER: specification label 1]"
+    value: "[PLACEHOLDER: specification value 1]"
+    evidence: lab-2026-001
+  - label: "[PLACEHOLDER: specification label 2]"
+    value: "[PLACEHOLDER: specification value 2]"
+    evidence: field-2026-004
+claims:
+  - pure-pt-single-polymer
+  - pure-pt-recyclable-end-of-life
+assets:
+  hero_image: assets/pure-pt-hero-placeholder.svg
+  datasheet: assets/pure-pt-datasheet-placeholder.txt
+shared:
+  - warranty-text
+  - certifications

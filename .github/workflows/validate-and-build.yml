@@ -1,0 +1,140 @@
+name: Validate, Build, and Deploy Content Hub
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install -r scripts/requirements.txt
+
+      - name: Run pytest
+        run: pytest -v
+
+      - name: Validate content
+        run: python scripts/validate.py
+
+      - name: Build per-site JSON bundles
+        run: python scripts/build.py
+
+      - name: Render static demo sites
+        run: python scripts/render_site.py
+
+      - name: Upload dist artifact for PR review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-hub-dist
+          path: dist/
+          retention-days: 14
+
+      - name: Write bundle diff summary
+        if: github.event_name == 'pull_request'
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          repo_name = os.environ["REPO_FULL"].split("/", 1)[1]
+          owner = os.environ["OWNER"].lower()
+          deployed_url = f"https://{owner}.github.io/{repo_name}/manifest.json"
+
+          local_manifest = json.loads(Path("dist/manifest.json").read_text(encoding="utf-8"))
+          deployed_hashes = {}
+          deployed_note = None
+
+          try:
+              req = urllib.request.Request(deployed_url, headers={"User-Agent": "content-hub-ci"})
+              with urllib.request.urlopen(req, timeout=10) as resp:
+                  deployed_manifest = json.loads(resp.read().decode("utf-8"))
+                  for entry in deployed_manifest.get("bundles", []):
+                      deployed_hashes[entry["site"]] = entry.get("content_hash")
+          except Exception as exc:
+              deployed_note = f"No deployed manifest found at `{deployed_url}` ({type(exc).__name__})."
+
+          lines = [
+              "## Content Hub Bundle Summary",
+              "",
+              f"- **Bundle version:** `{local_manifest.get('bundle_version')}`",
+              f"- **Built at (UTC):** `{local_manifest.get('built_at')}`",
+              "",
+          ]
+          if deployed_note:
+              lines.append(f"> {deployed_note}")
+              lines.append("")
+
+          lines.extend([
+              "| Site | Approved Products | PR Content Hash | Deployed Hash Status |",
+              "|---|---|---|---|",
+          ])
+          for entry in local_manifest.get("bundles", []):
+              site = entry["site"]
+              new_hash = entry["content_hash"]
+              count = entry["product_count"]
+              if deployed_note:
+                  status = "No deployed manifest yet"
+              elif site not in deployed_hashes:
+                  status = "New site"
+              elif deployed_hashes[site] == new_hash:
+                  status = "Unchanged"
+              else:
+                  status = f"Changed (was `{deployed_hashes[site][:12]}...`)"
+              lines.append(f"| `{site}` | {count} | `{new_hash[:12]}...` | {status} |")
+
+          summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary_path.open("a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          EOF
+
+      - name: Configure GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

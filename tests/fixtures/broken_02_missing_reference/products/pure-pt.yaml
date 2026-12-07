@@ -1,0 +1,13 @@
+id: pure-pt
+name: Pure PT
+status: approved
+version: 0.1.0
+summary: "[PLACEHOLDER: concise summary]"
+description: "[PLACEHOLDER: description referencing missing claim]"
+specifications: []
+claims:
+  - missing-claim-id
+assets:
+  hero_image: assets/pure-pt-hero-placeholder.svg
+shared:
+  - warranty-text

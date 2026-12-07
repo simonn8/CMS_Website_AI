@@ -1,0 +1,13 @@
+id: pure-pt
+name: Pure PT
+status: draft
+version: 0.1.0
+summary: "[PLACEHOLDER: concise summary]"
+description: "[PLACEHOLDER: description with missing asset path]"
+specifications: []
+claims:
+  - pure-pt-single-polymer
+assets:
+  hero_image: assets/nonexistent-hero.svg
+shared:
+  - warranty-text
