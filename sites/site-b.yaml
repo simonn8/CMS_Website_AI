@@ -1,9 +1,9 @@
 id: site-b
-url: "[PLACEHOLDER: site-b demo URL]"
-market: market-b
+url: "https://simonn8.github.io/CMS_Website_AI/site-b/"
+market: eu-greenfields
 locale: en
 products:
   - pure-pt
 overrides:
   pure-pt:
-    local_intro: "[PLACEHOLDER: market-b local introduction for Pure PT]"
+    local_intro: "GreenFields Europe (NL/EU): Pure PT™ is available across European clubs, municipalities, and schools in four configurations (Pure PT™ 38 mm, Play 28 mm, ONE DualSport, and Ultimate woven) with local sample and installation support."

@@ -1,7 +1,7 @@
 id: pure-pt-single-polymer
-text: "[PLACEHOLDER: Pure PT single-polymer construction claim statement]"
-status: draft
+text: "Constructed with 80% polyethylene and no loose infill, and available in a ONE-DNA™ single-polymer configuration for projects seeking simplified material composition."
+status: approved
 evidence:
   - lab-2026-001
-reviewed_by: "[PLACEHOLDER: human reviewer]"
-reviewed_on: "[PLACEHOLDER: review date]"
+reviewed_by: "@simonn8"
+reviewed_on: "2026-12-07"

@@ -1,6 +1,6 @@
 id: site-a
-url: "[PLACEHOLDER: site-a demo URL]"
-market: market-a
+url: "https://simonn8.github.io/CMS_Website_AI/site-a/"
+market: global-tencate
 locale: en
 products:
   - pure-pt

@@ -28,9 +28,19 @@ def _stage_repo(tmp_path: Path, *overlays: str) -> Path:
     return tmp_path
 
 
+def _set_all_draft(repo: Path) -> None:
+    for folder in ("products", "claims", "evidence", "shared"):
+        for path in (repo / folder).glob("*.yaml"):
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data["status"] = "draft"
+            path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+
+
 def test_draft_pilot_produces_empty_product_bundles(tmp_path: Path):
+    repo = _stage_repo(tmp_path / "repo")
+    _set_all_draft(repo)
     dist = tmp_path / "dist"
-    manifest = build.build_bundles(REPO_ROOT, dist)
+    manifest = build.build_bundles(repo, dist)
     assert len(manifest["bundles"]) == 2
     for entry in manifest["bundles"]:
         bundle = json.loads((dist / entry["file"]).read_text(encoding="utf-8"))
@@ -41,6 +51,9 @@ def test_draft_pilot_produces_empty_product_bundles(tmp_path: Path):
 
 def test_approved_fixture_appears_in_both_bundles_with_site_b_override(tmp_path: Path):
     repo = _stage_repo(tmp_path / "repo", "valid_approved")
+    site_b_cfg = yaml.safe_load((repo / "sites/site-b.yaml").read_text(encoding="utf-8"))
+    expected_intro = site_b_cfg["overrides"]["pure-pt"]["local_intro"]
+
     dist = tmp_path / "dist"
     manifest = build.build_bundles(repo, dist)
     assert len(manifest["bundles"]) == 2
@@ -53,7 +66,7 @@ def test_approved_fixture_appears_in_both_bundles_with_site_b_override(tmp_path:
     assert site_a["products"]["pure-pt"]["overrides"] == {}
     assert site_b["products"]["pure-pt"]["overrides"] == {
         "local_intro": {
-            "value": "[PLACEHOLDER: market-b local introduction for Pure PT]",
+            "value": expected_intro,
             "overridden": True,
         }
     }
