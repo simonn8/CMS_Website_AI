@@ -34,7 +34,7 @@ def _resolve_field(product: dict[str, Any], field_name: str) -> str | None:
 
 def _render_specifications(specs: list[dict[str, Any]]) -> str:
     if not specs:
-        return "<p>None listed.</p>"
+        return "<p class=\"muted\">None listed.</p>"
     rows: list[str] = []
     for spec in specs:
         label = _esc(spec.get("label", ""))
@@ -50,7 +50,7 @@ def _render_specifications(specs: list[dict[str, Any]]) -> str:
 
 def _render_claims(claims: list[dict[str, Any]]) -> str:
     if not claims:
-        return "<p>None listed.</p>"
+        return "<p class=\"muted\">None listed.</p>"
     items: list[str] = []
     for claim in claims:
         claim_text = _esc(claim.get("text", ""))
@@ -72,15 +72,38 @@ def _render_claims(claims: list[dict[str, Any]]) -> str:
             )
         else:
             ev_html = ""
-        items.append(f"<li><p>{claim_text}</p>{ev_html}</li>")
-    return f"<ul>{''.join(items)}</ul>"
+        items.append(f'<li class="claim-card"><p>{claim_text}</p>{ev_html}</li>')
+    return f'<ul class="claims-grid">{"".join(items)}</ul>'
 
 
 def _render_shared(shared_items: list[dict[str, Any]]) -> str:
     if not shared_items:
-        return "<p>None listed.</p>"
-    parts = [f"<article><p>{_esc(item.get('text', ''))}</p></article>" for item in shared_items]
+        return "<p class=\"muted\">None listed.</p>"
+    parts = [
+        f'<article class="shared-item"><p>{_esc(item.get("text", ""))}</p></article>'
+        for item in shared_items
+    ]
     return "".join(parts)
+
+
+def _render_hero_media(assets: dict[str, Any], product_name_esc: str) -> str:
+    hero_path = assets.get("hero_image")
+    if isinstance(hero_path, str) and hero_path.strip():
+        src = _esc(f"../{hero_path.lstrip('/')}")
+        return (
+            f'<div class="hero-media">'
+            f'<img src="{src}" alt="{product_name_esc}">'
+            f"</div>"
+        )
+    return '<div class="hero-media"><p class="muted">No product image configured.</p></div>'
+
+
+def _render_asset_actions(assets: dict[str, Any]) -> str:
+    datasheet_path = assets.get("datasheet")
+    if isinstance(datasheet_path, str) and datasheet_path.strip():
+        href = _esc(f"../{datasheet_path.lstrip('/')}")
+        return f'<a class="btn" href="{href}">Download Datasheet</a>'
+    return ""
 
 
 def _render_overrides_list(products: dict[str, Any]) -> str:
@@ -96,7 +119,7 @@ def _render_overrides_list(products: dict[str, Any]) -> str:
                     f"(overridden): {_esc(entry.get('value', ''))}</li>"
                 )
     if not items:
-        return "<p>No overridden fields.</p>"
+        return "<p class=\"muted\">No overridden fields.</p>"
     return f"<ul>{''.join(items)}</ul>"
 
 
@@ -104,6 +127,7 @@ def render_sites(
     dist_dir: Path,
     templates_dir: Path,
     site_out_dir: Path | None = None,
+    assets_dir: Path | None = None,
 ) -> Path:
     dist_dir = dist_dir.resolve()
     templates_dir = templates_dir.resolve()
@@ -123,6 +147,14 @@ def render_sites(
         shutil.rmtree(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
 
+    styles_src = templates_dir / "styles.css"
+    if styles_src.is_file():
+        shutil.copy2(styles_src, out_root / "styles.css")
+
+    resolved_assets = assets_dir.resolve() if assets_dir is not None else (templates_dir.parent / "assets")
+    if resolved_assets.is_dir():
+        shutil.copytree(resolved_assets, out_root / "assets")
+
     # Copy manifest.json and site bundle JSON files into dist/site/ so Pages serves both HTML and JSON bundles
     shutil.copy2(manifest_path, out_root / "manifest.json")
 
@@ -141,9 +173,10 @@ def render_sites(
         locale_esc = _esc(bundle.get("locale", "en"))
         market_esc = _esc(bundle.get("market", ""))
         site_id_esc = _esc(site_id)
+        theme_class = _esc(f"theme-{site_id}")
 
         if not products:
-            products_section = "<p>No approved content.</p>"
+            products_section = '<p class="muted">No approved content.</p>'
         else:
             cards: list[str] = []
             for product_id in sorted(products):
@@ -152,8 +185,10 @@ def render_sites(
                 p_summary = _esc(product.get("summary", ""))
                 p_file = _esc(f"{product_id}.html")
                 cards.append(
-                    f'<article class="card"><h3><a href="{p_file}">{p_name}</a></h3>'
-                    f"<p>{p_summary}</p></article>"
+                    f'<article class="card">'
+                    f'<div><h3><a href="{p_file}">{p_name}</a></h3><p class="muted">{p_summary}</p></div>'
+                    f'<div><a class="btn" href="{p_file}">View Product</a></div>'
+                    f"</article>"
                 )
 
                 local_intro = _resolve_field(product, "local_intro")
@@ -164,8 +199,10 @@ def render_sites(
                     else ""
                 )
 
+                assets = product.get("assets") or {}
                 product_html = product_tpl.substitute(
                     locale=locale_esc,
+                    theme_class=theme_class,
                     site_id=site_id_esc,
                     market=market_esc,
                     product_name=p_name,
@@ -173,6 +210,8 @@ def render_sites(
                     local_intro_section=local_intro_section,
                     summary=p_summary,
                     description=_esc(product.get("description", "")),
+                    hero_media_section=_render_hero_media(assets, p_name),
+                    asset_actions=_render_asset_actions(assets),
                     specifications_section=_render_specifications(product.get("specifications") or []),
                     claims_section=_render_claims(product.get("claims") or []),
                     shared_section=_render_shared(product.get("shared") or []),
@@ -183,6 +222,7 @@ def render_sites(
 
         site_index_html = site_tpl.substitute(
             locale=locale_esc,
+            theme_class=theme_class,
             site_id=site_id_esc,
             market=market_esc,
             products_section=products_section,
@@ -191,6 +231,7 @@ def render_sites(
 
         status_html = status_tpl.substitute(
             locale=locale_esc,
+            theme_class=theme_class,
             site_id=site_id_esc,
             market=market_esc,
             schema_version=_esc(bundle.get("schema_version", "")),
@@ -228,13 +269,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Repository root directory.")
     parser.add_argument("--dist", type=Path, default=None, help="Dist directory (default: <root>/dist).")
     parser.add_argument("--templates", type=Path, default=None, help="Templates directory (default: <root>/templates).")
+    parser.add_argument("--assets", type=Path, default=None, help="Assets directory (default: <root>/assets).")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
     dist_dir = args.dist if args.dist is not None else root / "dist"
     templates_dir = args.templates if args.templates is not None else root / "templates"
+    assets_dir = args.assets if args.assets is not None else root / "assets"
 
-    out_root = render_sites(dist_dir, templates_dir)
+    out_root = render_sites(dist_dir, templates_dir, assets_dir=assets_dir)
     print(f"Rendered static demo sites into {out_root}.")
     return 0
 

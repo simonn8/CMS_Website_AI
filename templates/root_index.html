@@ -4,32 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Content Hub Demo Sites</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; max-width: 56rem; margin: 2rem auto; padding: 0 1rem; color: #111827; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; }
-    th { background: #f3f4f6; }
-    code { font-size: 0.9em; word-break: break-all; }
-    .meta { color: #4b5563; font-size: 0.95rem; }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>Content Hub Demo Sites</h1>
-    <p class="meta">Bundle version: <code>$bundle_version</code> | Built at: <code>$built_at</code> | <a href="manifest.json">manifest.json</a></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Site</th>
-          <th>Approved Products</th>
-          <th>Content Hash (SHA-256)</th>
-          <th>Links</th>
-        </tr>
-      </thead>
-      <tbody>
-        $site_rows
-      </tbody>
-    </table>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">Content Hub</span>
+        <span>Demo Sites Directory</span>
+      </div>
+      <nav class="nav-links">
+        <a href="manifest.json">manifest.json</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="margin-top: 0;">
+      <p class="eyebrow">Single Source of Truth</p>
+      <h1>Content Hub Demo Sites</h1>
+      <p class="muted">
+        Bundle version: <code>$bundle_version</code> &middot; Built at (UTC): <code>$built_at</code>
+      </p>
+      <div class="table-wrap" style="margin-top: 1rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Approved Products</th>
+              <th>Content Hash (SHA-256)</th>
+              <th>Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            $site_rows
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>
